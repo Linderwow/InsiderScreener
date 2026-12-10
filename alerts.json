@@ -1,0 +1,40 @@
+{
+ "insider": {
+  "on": true,
+  "min_value": 25000,
+  "min_insiders_30d": 1,
+  "roles": [
+   "ceo",
+   "cfo",
+   "director",
+   "officer"
+  ],
+  "max_price": null,
+  "min_score": 4,
+  "no_splits": true
+ },
+ "congress": {
+  "on": false,
+  "min_amount": 15001
+ },
+ "activist": {
+  "on": false
+ },
+ "watchlist": [
+  "DAVI",
+  "FBDT",
+  "FLNA",
+  "FLYX",
+  "OPAL",
+  "OPEN"
+ ],
+ "sound": true,
+ "poll_seconds": 90,
+ "congress_poll_minutes": 30,
+ "auto_refresh": [
+  "08:30",
+  "18:30"
+ ],
+ "ntfy_server": "https://ntfy.sh",
+ "ntfy_topic": ""
+}

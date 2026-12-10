@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Insider Screener</title>
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0b0c0e;--panel:#131519;--panel2:#191c21;--line:#262a31;--text:#d9dce1;--dim:#8b919b;--up:#c9ccd1;--down:#b5651d;
+--ins:#2ecc71;--entry:#35c6f4;--cong:#e667d8;--act:#f2c94c;--sell:#ff6b5b;--ema50:#7d828b;--ema200:#c89b3c;--warn:#f2a600;--accent:#35c6f4}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:13px/1.35 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:4px 8px}
+button{cursor:pointer}button:hover{border-color:#4a515c}button.on{background:#20303a;border-color:var(--accent);color:#fff}
+input[type=checkbox]{padding:0}
+#top{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+#top h1{font-size:15px;margin:0 8px 0 0;font-weight:600;color:#fff}
+#verdict{color:var(--warn);font-size:12px}
+#status{margin-left:auto;color:var(--dim);font-size:12px}
+#main{display:flex;height:calc(100% - 41px)}
+#left{width:46%;min-width:430px;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+#right{flex:1;display:flex;flex-direction:column;min-width:0}
+#tabs{display:flex;gap:2px;padding:6px 8px 0;background:var(--panel)}
+#tabs button{border-radius:3px 3px 0 0;border-bottom:none}
+#filters{display:flex;gap:8px;align-items:center;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:12px}
+#filters label{color:var(--dim);display:flex;gap:4px;align-items:center}
+#filters input[type=number],#filters input[type=text]{width:84px}
+#list{flex:1;overflow:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:3px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid #1b1e23}
+th{position:sticky;top:0;background:var(--panel2);color:var(--dim);font-weight:500;cursor:pointer;user-select:none;z-index:1}
+td.l,th.l{text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover{background:#1a1f26}tbody tr.sel{background:#1f2b36}
+.pos{color:#4fd58a}.neg{color:#ff7b6b}.dim{color:var(--dim)}
+table.odds{width:auto;margin:6px 0}table.odds th,table.odds td{position:static;padding:3px 12px 3px 6px;text-align:right;font-size:12px;border-bottom:1px solid var(--line);cursor:default;white-space:nowrap}table.odds b{font-weight:600;color:var(--text)}
+.tag{display:inline-block;padding:0 4px;border-radius:2px;font-size:11px;margin-right:3px;border:1px solid}
+.hot{color:var(--warn)}
+.at-hi{color:#1a1400;background:#f2c94c;border-color:#f2c94c;font-weight:600}.at-lo{color:#1f0500;background:#ff6b5b;border-color:#ff6b5b;font-weight:600}
+.t-ins{color:var(--ins);border-color:#1f6b40}.t-cong{color:var(--cong);border-color:#7a3373}.t-act{color:var(--act);border-color:#7d6821}.t-entry{color:var(--entry);border-color:#1e6680}
+#chartbar{display:flex;gap:6px;align-items:center;padding:5px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+#sym{font-weight:700;color:#fff;font-size:14px}#symname{color:var(--dim);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chartwrap{position:relative;flex:1.25;min-height:300px;background:#0e0f11}
+#chart{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#tip{position:absolute;display:none;pointer-events:none;background:#000;border:1px solid #4a515c;padding:5px 8px;font-size:12px;max-width:340px;z-index:5}
+#tip b{color:#fff}#tip div{color:var(--dim)}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);text-align:center;padding:30px}
+#detail{flex:1;overflow:auto;border-top:1px solid var(--line)}
+#detail h3{margin:8px 8px 4px;font-size:12px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#detail p{margin:4px 8px;color:var(--dim)}
+.alert{padding:6px 9px;border-bottom:1px solid #1b1e23;cursor:pointer}.alert:hover{background:#1a1f26}
+.alert.new{background:#2a2410}
+.alert .h{color:#fff}.alert .d{color:var(--dim);font-size:12px}.alert .w{float:right;color:var(--dim);font-size:12px}
+#rules{padding:8px;background:var(--panel);border-bottom:1px solid var(--line);display:none;font-size:12px}
+#rules .row{display:flex;gap:10px;align-items:center;margin:4px 0;flex-wrap:wrap}#rules label{display:flex;gap:4px;align-items:center;color:var(--dim)}
+#acc{padding:10px 14px;display:none;overflow:auto;flex:1}
+#acc h3{color:#fff;font-size:13px;margin:14px 0 4px}#acc p{color:var(--dim);margin:4px 0;max-width:760px}#acc table{width:auto;margin:6px 0}
+#acc td,#acc th{cursor:default}
+.star{cursor:pointer;color:#5b626d;font-size:14px;padding:0 2px}.star.on{color:#f2c94c}
+.t-info{color:#c9ccd1;border-color:#4a515c}
+#filters .chips{display:flex;gap:4px;flex-wrap:wrap;align-items:center;flex-basis:100%}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:2px 18px;margin:4px 8px 6px}
+.pick div{display:flex;gap:6px;white-space:nowrap;overflow:hidden}.pick div span:nth-child(2){overflow:hidden;text-overflow:ellipsis}.pick .wide{grid-column:1/-1}.pick .m{width:14px;text-align:center}
+.pick .ok{color:#4fd58a}.pick .no{color:#ff7b6b}.pick .na{color:var(--dim)}.pick .v{color:var(--dim);margin-left:auto}
+a{color:var(--accent)}
+.e-fresh{color:#7fdcff;border-color:#1e6680}.e-moved{color:var(--dim);border-color:#3a414c}.e-ran{color:var(--warn);border-color:#7a5a10}
+.note{flex-basis:100%;color:var(--dim)}.note b{color:var(--text);font-weight:600}
+#tabs button.more{margin-left:auto;border:none;background:none;color:var(--dim)}
+.entry{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;margin:4px 8px 8px}.entry .k{color:var(--dim)}.entry b{color:#fff;font-weight:600}
+td .age{color:var(--dim);margin-left:5px}
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>Insider Screener</h1>
+  <input id="search" type="text" placeholder="Ticker, Enter" style="width:110px" maxlength="7">
+  <span id="verdict"></span>
+  <span id="status"></span>
+  <button id="refresh" title="read new filings and prices now; this also runs by itself at the times set in alerts.json">Refresh now</button>
+</div>
+<div id="main">
+  <div id="left">
+    <div id="tabs"></div>
+    <div id="filters"></div>
+    <div id="rules"></div>
+    <div id="list"></div>
+    <div id="acc"></div>
+  </div>
+  <div id="right">
+    <div id="chartbar">
+      <span id="sym"></span><span id="symname"></span>
+      <span id="tfs"></span>
+      <span id="lowtxt" class="dim" style="font-size:12px"></span>
+      <span id="toggles" style="margin-left:auto"></span>
+    </div>
+    <div id="chartwrap"><canvas id="chart"></canvas><div id="tip"></div><div id="empty">Pick a row or type a ticker.<br>Wheel = zoom, drag = move, double-click = reset.</div></div>
+    <div id="detail"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, props, ...kids) => { const e = document.createElement(tag); if (props) for (const k in props) { if (k === "class") e.className = props[k]; else if (k.startsWith("on")) e.addEventListener(k.slice(2), props[k]); else if (k === "text") e.textContent = props[k]; else e.setAttribute(k, props[k]); } for (const c of kids) e.append(c); return e; };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmtPx = v => v == null ? "" : (Math.abs(v) >= 1000 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(2) : Math.abs(v) >= 1 ? v.toFixed(3) : v.toFixed(4));
+const fmtUsd = v => v == null ? "" : v >= 1e9 ? "$" + (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + (v / 1e3).toFixed(0) + "k" : "$" + v.toFixed(0);
+const fmtPct = v => v == null ? "" : (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + "%";
+const fmtNum = v => v == null ? "" : Math.round(v).toLocaleString("en-US");
+const pctCell = v => ({ text: fmtPct(v), cls: v == null ? "" : v >= 0 ? "pos" : "neg" });
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const SRC = { insider: "--ins", congress: "--cong", activist: "--act" };
+
+class Chart {
+  constructor(canvas, tip) {
+    this.cv = canvas; this.ctx = canvas.getContext("2d"); this.tip = tip;
+    this.bars = []; this.markers = []; this.levels = []; this.tf = "1D"; this.sym = "";
+    this.show = { insider: true, congress: true, activist: true, entry: true, levels: true, ema: true, lows: true }; this.lows = []; this.keep = 0;
+    this.start = 0; this.count = 150; this.mouse = null; this.hits = []; this.focus = null; this.drag = null;
+    new ResizeObserver(() => this.draw()).observe(canvas.parentElement);
+    canvas.addEventListener("wheel", e => { e.preventDefault(); this.zoom(e.deltaY > 0 ? 1.18 : 1 / 1.18, e.offsetX); }, { passive: false });
+    canvas.addEventListener("mousedown", e => { this.drag = { x: e.offsetX, start: this.start }; });
+    window.addEventListener("mouseup", () => { this.drag = null; });
+    canvas.addEventListener("mousemove", e => { this.mouse = { x: e.offsetX, y: e.offsetY }; if (this.drag) { this.start = this.drag.start - (e.offsetX - this.drag.x) / this.bw; this.clamp(); } this.draw(); });
+    canvas.addEventListener("mouseleave", () => { this.mouse = null; this.tip.style.display = "none"; this.draw(); });
+    canvas.addEventListener("dblclick", () => { this.reset(); this.draw(); });
+  }
+  setData(d) {
+    this.sym = d.ticker; this.tf = d.tf; this.daily = ["1D", "1W", "1M"].includes(d.tf); this.bars = d.bars; this.times = d.bars.map(b => b[0]);
+    this.lows = this.daily ? (d.lows || []).map(l => Object.assign({}, l, { i: this.index(l.t, "trade") })) : [];
+    const at = d.alltime, spot = t => this.daily && this.times.length && t >= this.times[0].slice(0, 10) ? this.index(t, "trade") : -1;
+    this.peak = at ? Object.assign({}, at, { hi_i: spot(at.high_date), lo_i: spot(at.low_date) }) : null;
+    this.markers = d.markers.map(m => Object.assign({}, m, { i: this.index(m.t, m.kind) })).filter(m => m.i >= 0);
+    this.levels = d.levels.map(l => Object.assign({}, l, { i: this.index(l.t, "trade") })).filter(l => l.i >= 0);
+    const zi = d.zone ? this.index(String(d.zone.start).slice(0, 10), "trade") : -1; this.zone = zi >= 0 ? Object.assign({}, d.zone, { i: zi }) : null;
+    this.ema50 = this.ema(50); this.ema200 = this.ema(200); this.focus = null; this.reset(); this.draw();
+  }
+  index(t, kind) {
+    const T = this.times, n = T.length; if (!n || !t) return -1;
+    if (this.tf === "1W" || this.tf === "1M") { const k = t.slice(0, 10); if (k < T[0]) return -1; let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (T[m] <= k) lo = m + 1; else hi = m; } return lo - 1; }
+    if (this.tf === "1D") { const k = t.slice(0, 10); let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (T[m] < k) lo = m + 1; else hi = m; } return lo < n ? lo : -1; }
+    if (t.length <= 10) { const k = t + "T00:00"; let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (T[m] < k) lo = m + 1; else hi = m; } return lo < n && T[lo].slice(0, 10) === t ? lo : (t < T[0].slice(0, 10) ? -1 : (lo < n ? lo : -1)); }
+    const k = t.slice(0, 16); if (k < T[0]) return -1;
+    let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (T[m] <= k) lo = m + 1; else hi = m; }
+    if (kind === "entry" && lo < n && T[lo - 1].slice(0, 10) !== k.slice(0, 10)) return lo;
+    return lo - 1;
+  }
+  ema(n) { const out = new Array(this.bars.length).fill(null); if (this.bars.length < n) return out; let s = 0; for (let i = 0; i < n; i++) s += this.bars[i][4]; let e = s / n; out[n - 1] = e; const k = 2 / (n + 1); for (let i = n; i < this.bars.length; i++) { e = this.bars[i][4] * k + e * (1 - k); out[i] = e; } return out; }
+  reset() { this.count = Math.min(this.bars.length + 8, this.tf === "1D" ? 170 : 140); this.start = this.bars.length + 6 - this.count; this.clamp(); if (this.keep && this.daily) this.range(this.keep, true); }
+  range(days, quiet) {
+    this.keep = days; const n = this.bars.length; if (!n) return;
+    if (!days || !this.daily) { this.keep = this.daily ? days : this.keep; if (!days) { const k = this.keep; this.keep = 0; this.reset(); this.keep = k; } if (!quiet) this.draw(); return; }
+    const cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10); let i = this.times.findIndex(t => t >= cut); if (i < 0) i = n - 1;
+    const shown = n - i; this.count = Math.max(15, shown + Math.max(3, Math.round(shown * 0.03))); this.start = i - 0.5; this.clamp(); if (!quiet) this.draw();
+  }
+  clamp() { this.count = Math.max(15, Math.min(this.count, this.bars.length + 40)); this.start = Math.max(-10, Math.min(this.start, this.bars.length - 5)); }
+  zoom(f, x) { const at = this.start + (x - this.L) / this.bw; this.count *= f; this.clamp(); this.start = at - (x - this.L) / (this.W / this.count); this.clamp(); this.draw(); }
+  goto(t, group) { const i = this.index(t, "trade"); if (i < 0) return; this.focus = group || null; if (!(this.keep && i >= this.start && i <= this.start + this.count - 1)) { if (!this.keep) this.count = Math.min(this.count, 120); this.start = i - this.count * 0.45; this.clamp(); } this.draw(); }
+  draw() {
+    const cv = this.cv, r = cv.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+    const c = this.ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
+    c.fillStyle = "#0e0f11"; c.fillRect(0, 0, r.width, r.height);
+    if (!this.bars.length) return;
+    const AX = 68, BT = 22, TOP = 22; this.L = 4; this.W = r.width - AX - this.L; const H = r.height - BT - TOP, VH = Math.round(H * 0.13), PH = H - VH - 6;
+    this.bw = this.W / this.count; const bw = this.bw, n = this.bars.length;
+    const i0 = Math.max(0, Math.floor(this.start)), i1 = Math.min(n - 1, Math.ceil(this.start + this.count));
+    const X = i => this.L + (i - this.start + 0.5) * bw;
+    let lo = Infinity, hi = -Infinity, vmax = 0;
+    for (let i = i0; i <= i1; i++) { const b = this.bars[i]; if (b[3] < lo) lo = b[3]; if (b[2] > hi) hi = b[2]; if (b[5] > vmax) vmax = b[5]; }
+    const vis = this.markers.filter(m => m.i >= i0 && m.i <= i1 && this.visible(m));
+    for (const m of vis) if (m.price != null) { lo = Math.min(lo, m.price); hi = Math.max(hi, m.price); }
+    const zone = this.show.levels && this.zone && this.zone.i <= i1 ? this.zone : null;
+    if (zone) { lo = Math.min(lo, zone.lo); hi = Math.max(hi, zone.hi); }
+    if (!isFinite(lo)) { lo = 0; hi = 1; }
+    const pad = (hi - lo || hi * 0.02 || 1) * 0.12, floor = lo > 0 ? 0 : -Infinity; lo = Math.max(lo - pad * 1.6, floor); hi += pad;
+    const Y = p => TOP + (hi - p) / (hi - lo) * PH;
+    c.font = "11px Segoe UI, Arial"; c.textBaseline = "middle";
+    c.strokeStyle = "#3a414c"; c.fillStyle = "#8b919b"; c.lineWidth = 1;
+    const step = this.nice((hi - lo) / Math.max(3, Math.floor(PH / 46)));
+    for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) { const y = Math.round(Y(p)) + 0.5; c.beginPath(); c.moveTo(this.L + this.W, y); c.lineTo(this.L + this.W + 4, y); c.stroke(); c.textAlign = "left"; c.fillText(fmtPx(p), this.L + this.W + 6, y); }
+    let lastLabel = -1e9; c.textAlign = "center";
+    const yearly = this.daily && (new Date(this.times[i1]) - new Date(this.times[i0])) / 864e5 > 900;
+    for (let i = i0; i <= i1; i++) {
+      const t = this.times[i], p = i > 0 ? this.times[i - 1] : "";
+      const brk = yearly ? t.slice(0, 4) !== p.slice(0, 4) : this.daily ? t.slice(0, 7) !== p.slice(0, 7) : t.slice(0, 10) !== p.slice(0, 10);
+      if (!brk) continue; const x = Math.round(X(i) - bw / 2) + 0.5;
+      c.strokeStyle = "#3a414c"; c.beginPath(); c.moveTo(x, TOP + H - 4); c.lineTo(x, TOP + H); c.stroke();
+      if (x - lastLabel < 58) continue; lastLabel = x;
+      const mo = MONTHS[+t.slice(5, 7) - 1];
+      c.fillStyle = "#8b919b"; c.fillText(yearly ? t.slice(0, 4) : this.daily ? (t.slice(5, 7) === "01" ? t.slice(0, 4) : mo) : mo + " " + (+t.slice(8, 10)), x + 18, TOP + H + 11);
+    }
+    c.strokeStyle = "#262a31"; c.strokeRect(this.L + 0.5, TOP + 0.5, this.W, H);
+    const up = css("--up"), down = css("--down"), body = Math.max(1, Math.min(bw * 0.7, 18));
+    for (let i = i0; i <= i1; i++) {
+      const b = this.bars[i], x = X(i), col = b[4] >= b[1] ? up : down;
+      c.fillStyle = col; c.globalAlpha = 0.35; const vh = vmax ? b[5] / vmax * VH : 0; c.fillRect(x - body / 2, TOP + H - vh, body, vh); c.globalAlpha = 1;
+      c.strokeStyle = col; c.beginPath(); c.moveTo(Math.round(x) + 0.5, Y(b[2])); c.lineTo(Math.round(x) + 0.5, Y(b[3])); c.stroke();
+      const y1 = Y(Math.max(b[1], b[4])), y2 = Y(Math.min(b[1], b[4])); c.fillRect(x - body / 2, y1, body, Math.max(1, y2 - y1));
+    }
+    if (this.show.lows && this.lows.length) {
+      let nextX = this.L + 6, lastY = -99; c.font = "11px Segoe UI, Arial";
+      for (const l of this.lows.slice().sort((a, b) => b.price - a.price)) {
+        if (l.price < lo || l.price > hi || (this.peak && Math.abs(l.price / this.peak.low - 1) < 0.005)) continue; const y = Math.round(Y(l.price)) + 0.5;
+        c.strokeStyle = "#c0524a"; c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(this.L, y); c.lineTo(this.L + this.W, y); c.stroke(); c.setLineDash([]);
+        if (l.i >= i0 && l.i <= i1) { c.fillStyle = "#ff8f80"; c.beginPath(); c.arc(X(l.i), y, 3, 0, 6.3); c.fill(); }
+        const txt = l.label + " " + fmtPx(l.price) + " · " + l.t.slice(0, 10), w = c.measureText(txt).width + 8; if (Math.abs(y - lastY) > 14) nextX = this.L + 6;
+        c.textAlign = "left"; c.fillStyle = "rgba(14,15,17,.85)"; c.fillRect(nextX - 3, y + 2, w, 14); c.fillStyle = "#ff8f80"; c.fillText(txt, nextX, y + 9); nextX += w + 10; lastY = y;
+      }
+    }
+    if (this.show.lows && this.peak) {
+      const p = this.peak; this.pills = [];
+      for (const [top, px, t, i, col, ink] of [[true, p.high, p.high_date, p.hi_i, "#f2c94c", "#1a1400"], [false, p.low, p.low_date, p.lo_i, "#ff6b5b", "#1f0500"]]) {
+        const out = px > hi ? 1 : px < lo ? -1 : 0, y = out > 0 ? TOP + 9.5 : out < 0 ? TOP + PH - 8.5 : Math.round(Y(px)) + 0.5;
+        if (!out) {
+          c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.moveTo(this.L, y); c.lineTo(this.L + this.W, y); c.stroke(); c.lineWidth = 1;
+          if (i >= i0 && i <= i1) { c.fillStyle = col; c.beginPath(); c.arc(X(i), y, 4, 0, 6.3); c.fill(); }
+        }
+        const txt = (out > 0 ? "\u25b2 " : out < 0 ? "\u25bc " : "") + atName(p, top).toUpperCase() + " " + fmtPx(px) + " \u00b7 " + t, w = 0;
+        this.pills.push([txt, y, col, ink]);
+      }
+    } else this.pills = [];
+    if (this.show.ema) for (const [arr, col] of [[this.ema50, css("--ema50")], [this.ema200, css("--ema200")]]) {
+      c.strokeStyle = col; c.lineWidth = 1.2; c.beginPath(); let pen = false;
+      for (let i = i0; i <= i1; i++) { if (arr[i] == null) continue; const y = Y(arr[i]); if (y < TOP || y > TOP + PH) { pen = false; continue; } if (pen) c.lineTo(X(i), y); else { c.moveTo(X(i), y); pen = true; } }
+      c.stroke(); c.lineWidth = 1;
+    }
+    c.save(); c.beginPath(); c.rect(this.L, TOP, this.W, H); c.clip();
+    if (this.show.levels && this.show.insider) for (const l of this.levels) {
+      if (l.i > i1 || l.i + 14 < i0 || l.price == null) continue; const y = Math.round(Y(l.price)) + 0.5;
+      c.strokeStyle = css("--ins"); c.globalAlpha = 0.75; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(X(l.i) - bw / 2, y); c.lineTo(X(l.i + 14), y); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    }
+    if (zone) {
+      const x0 = Math.max(this.L, X(zone.i) - bw / 2), y1 = Math.round(Y(zone.hi)), y2 = Math.max(y1 + 3, Math.round(Y(zone.lo))), w = this.L + this.W - x0;
+      c.fillStyle = "rgba(46,204,113,0.14)"; c.fillRect(x0, y1, w, y2 - y1);
+      c.strokeStyle = "rgba(46,204,113,0.75)"; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x0, y1 + 0.5); c.lineTo(x0 + w, y1 + 0.5); c.moveTo(x0, y2 + 0.5); c.lineTo(x0 + w, y2 + 0.5); c.stroke(); c.setLineDash([]);
+      const txt = "insiders paid " + fmtPx(zone.lo) + (zone.hi > zone.lo ? " to " + fmtPx(zone.hi) : ""), tw = c.measureText(txt).width + 8, ty = y1 - 9 > TOP + 4 ? y1 - 9 : y2 + 10;
+      c.fillStyle = "rgba(14,15,17,.85)"; c.fillRect(this.L + this.W - tw - 2, ty - 7, tw, 14); c.fillStyle = css("--ins"); c.textAlign = "right"; c.fillText(txt, this.L + this.W - 6, ty);
+    }
+    this.hits = []; const stacks = {}, queue = [], arrows = [], placed = []; const labels = bw >= 3.5;
+    const taken = box => placed.some(o => box[0] < o[0] + o[2] && o[0] < box[0] + box[2] && box[1] < o[1] + o[3] && o[1] < box[1] + box[3]);
+    for (const m of vis) {
+      const x = X(m.i), b = this.bars[m.i], col = m.kind === "entry" ? css("--entry") : m.kind === "sell" ? css("--sell") : css(SRC[m.source]);
+      const sel = this.focus && m.group === this.focus;
+      if (m.kind === "public") {
+        c.strokeStyle = col; c.globalAlpha = sel ? 0.95 : 0.45; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(Math.round(x) + 0.5, TOP + 12); c.lineTo(Math.round(x) + 0.5, Math.max(TOP + 12, Y(b[2]) - 4)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+        const k = "t" + m.i, s = stacks[k] = (stacks[k] || 0) + 1, y = TOP + 8 + (s - 1) * 13;
+        c.fillStyle = col; c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x + 5, y); c.lineTo(x, y + 5); c.lineTo(x - 5, y); c.closePath(); c.fill();
+        if (labels || sel) queue.push({ x: x + 8, y, text: m.text, col, sel, i: m.i });
+        this.hits.push({ x, y, m }); continue;
+      }
+      if (m.price != null && m.kind !== "sell") {
+        const py = Math.round(Y(m.price)) + 0.5, entry = m.kind === "entry", half = Math.max(body, 3) / 2;
+        if (entry) {
+          c.fillStyle = col; c.globalAlpha = sel ? 0.22 : 0.11; c.fillRect(x - Math.max(bw, 4) / 2, TOP, Math.max(bw, 4), PH);
+          c.strokeStyle = col; c.globalAlpha = sel ? 1 : 0.6; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(x, py); c.lineTo(X(m.i + 10), py); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+        }
+        c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(x - half - 2, py); c.lineTo(x + half + 2, py); c.stroke(); c.lineWidth = 1;
+        arrows.push({ x, y: py, half, side: entry ? 1 : -1, text: m.text, col, sel: sel ? 1 : 0, i: m.i, entry: entry ? 1 : 0, m });
+        this.hits.push({ x, y: py, m }); continue;
+      }
+      const above = m.kind === "sell", k = (above ? "a" : "b") + m.i, s = stacks[k] = (stacks[k] || 0) + 1;
+      const y = above ? Y(b[2]) - 10 - (s - 1) * 14 : Y(b[3]) + 10 + (s - 1) * 14, d = above ? -1 : 1;
+      c.fillStyle = col; c.beginPath(); c.moveTo(x, y - 5 * d); c.lineTo(x + 6, y + 5 * d); c.lineTo(x - 6, y + 5 * d); c.closePath(); c.fill();
+      if (labels || sel) queue.push({ x: x + 9, y, text: m.text, col, sel, i: m.i });
+      this.hits.push({ x, y, m });
+    }
+    arrows.sort((p, q) => (q.sel - p.sel) || (q.entry - p.entry) || (q.i - p.i));
+    for (const a of arrows) {
+      const big = labels || a.sel, len = big ? 20 : 12, hl = big ? 9 : 8, hw = big ? 5 : 4.5; let side = a.side, box = null;
+      if (big) {
+        c.font = "bold 11px Segoe UI, Arial"; const w = c.measureText(a.text).width + 10;
+        for (const sd of [a.side, -a.side]) {
+          const e = a.x + sd * (a.half + 3), left = sd > 0 ? e + len + 2 : e - len - 2 - w, bx = [left, a.y - 8, w, 16];
+          if (left < this.L || left + w > this.L + this.W || taken(bx)) continue; side = sd; box = bx; break;
+        }
+      }
+      const e = a.x + side * (a.half + 3);
+      c.strokeStyle = a.col; c.fillStyle = a.col; c.lineWidth = 2; c.beginPath(); c.moveTo(e + side * len, a.y); c.lineTo(e + side * hl, a.y); c.stroke(); c.lineWidth = 1;
+      c.beginPath(); c.moveTo(e, a.y); c.lineTo(e + side * hl, a.y - hw); c.lineTo(e + side * hl, a.y + hw); c.closePath(); c.fill();
+      if (box) { placed.push(box); c.fillRect(box[0], box[1], box[2], box[3]); c.fillStyle = "#000"; c.textAlign = "left"; c.fillText(a.text, box[0] + 5, a.y + 0.5); }
+      this.hits.push({ x: e + side * len, y: a.y, m: a.m });
+    }
+    c.font = "11px Segoe UI, Arial";
+    queue.sort((p, q) => (q.sel - p.sel) || (q.i - p.i)); c.textAlign = "left";
+    for (const q of queue) {
+      const w = c.measureText(q.text).width + 6, box = [q.x - 3, q.y - 7, w, 14];
+      if (taken(box)) continue;
+      placed.push(box); c.fillStyle = "rgba(10,11,13,0.82)"; c.fillRect(box[0], box[1], box[2], box[3]); c.fillStyle = q.col; c.fillText(q.text, q.x, q.y);
+    }
+    c.restore();
+    c.font = "bold 11px Segoe UI, Arial"; c.textAlign = "left"; c.textBaseline = "middle";
+    for (const [txt, y, col, ink] of this.pills) { const w = c.measureText(txt).width + 12, x = Math.max(this.L + 6, this.L + this.W * 0.3 - w / 2); c.fillStyle = col; c.fillRect(x, y - 8, w, 16); c.fillStyle = ink; c.fillText(txt, x + 6, y + 0.5); }
+    c.font = "11px Segoe UI, Arial";
+    const tag = (p, bg, fg, txt) => { const y = Y(p); if (y < TOP || y > TOP + PH) return; c.fillStyle = bg; c.fillRect(this.L + this.W + 1, y - 8, AX - 2, 16); c.fillStyle = fg; c.textAlign = "left"; c.fillText(txt || fmtPx(p), this.L + this.W + 6, y); };
+    if (this.focus) for (const m of vis) if (m.group === this.focus && m.price != null) tag(m.price, m.kind === "entry" ? css("--entry") : css(SRC[m.source]), "#000");
+    const last = this.bars[n - 1]; tag(last[4], "#e8eaed", "#000");
+    let info = this.bars[Math.min(n - 1, i1)];
+    if (this.mouse && this.mouse.x >= this.L && this.mouse.x <= this.L + this.W) {
+      const i = Math.max(0, Math.min(n - 1, Math.floor(this.start + (this.mouse.x - this.L) / bw))); info = this.bars[i];
+      const x = Math.round(X(i)) + 0.5, y = Math.round(this.mouse.y) + 0.5;
+      c.strokeStyle = "#5a616c"; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, TOP); c.lineTo(x, TOP + H); if (y > TOP && y < TOP + PH) { c.moveTo(this.L, y); c.lineTo(this.L + this.W, y); } c.stroke(); c.setLineDash([]);
+      if (y > TOP && y < TOP + PH) { const p = hi - (y - TOP) / PH * (hi - lo); c.fillStyle = "#3a414c"; c.fillRect(this.L + this.W + 1, y - 8, AX - 2, 16); c.fillStyle = "#fff"; c.textAlign = "left"; c.fillText(fmtPx(p), this.L + this.W + 6, y); }
+      const lab = info[0].replace("T", " "); const w = c.measureText(lab).width + 10; c.fillStyle = "#3a414c"; c.fillRect(Math.min(Math.max(x - w / 2, this.L), this.L + this.W - w), TOP + H + 2, w, 17); c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(lab, Math.min(Math.max(x, this.L + w / 2), this.L + this.W - w / 2), TOP + H + 11);
+      let best = null, bd = 12; for (const h of this.hits) { const dd = Math.hypot(h.x - this.mouse.x, h.y - this.mouse.y); if (dd < bd) { bd = dd; best = h; } }
+      if (best) { const m = best.m; this.tip.replaceChildren(el("b", { text: m.text }), el("div", { text: m.sub || "" }), el("div", { text: (m.precise ? "time: " : "date: ") + m.t.replace("T", " ") + (m.precise ? " ET" : "") })); this.tip.style.display = "block"; this.tip.style.left = Math.min(this.mouse.x + 14, r.width - 350) + "px"; this.tip.style.top = Math.max(4, this.mouse.y - 10) + "px"; }
+      else this.tip.style.display = "none";
+    }
+    c.textAlign = "left"; c.fillStyle = "#d9dce1";
+    const chg = info[4] - info[1];
+    c.fillText(`${this.sym}  ${this.tf}   ${info[0].replace("T", " ")}   O ${fmtPx(info[1])}  H ${fmtPx(info[2])}  L ${fmtPx(info[3])}  C ${fmtPx(info[4])}  V ${fmtNum(info[5])}`, this.L + 6, 11);
+    c.fillStyle = chg >= 0 ? "#4fd58a" : "#ff7b6b"; c.textAlign = "right"; c.fillText((chg >= 0 ? "+" : "") + fmtPx(chg), this.L + this.W - 6, 11);
+  }
+  visible(m) { if (!this.show[m.source]) return false; if (m.kind === "entry" && !this.show.entry) return false; return true; }
+  nice(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+}
+
+const chart = new Chart($("chart"), $("tip"));
+const S = { tab: "top", rows: [], congress: [], activist: [], alerts: [], sort: {}, sel: null, tf: "1D", known: null, sound: false, cfg: null, detail: null, range: 0, more: false, note: false, allAlerts: false };
+const RANGES = [["3M", 92], ["1Y", 366], ["5Y", 1827], ["Max", 99999]];
+const TABS = [["top", "Top list"], ["alerts", "Alerts"], ["insider", "All insider buys"], ["congress", "Politicians"], ["activist", "13D"], ["accuracy", "Accuracy"]], MAIN = 4;
+const VIEWS = [["fresh", "Fresh 20", "the 20 newest insider buys that have not run up: last close within 5% of what the insiders paid and up less than 30% in 3 months"], ["best", "Best 20", "the 20 highest-ranked stocks of the last 30 days, including ones that already moved"], ["x5", "5-10x", "stocks matching the profile that most often went on to 5 times its price within 2 years. Most of them still lose"], ["all", "All", "every ranked stock of the last 30 days, with filters"]];
+const F = { days: 30, minIns: 1, minVal: 0, maxPx: "", ceo: false, cfo: false, hideFunds: true, q: "", minScore: 4, minVol: 0, maxGap: "", maxCost: "", onePer: true, short: false, up: false, cheap: false, fresh: false, watched: false, calm: true, view: "fresh", low: false, noSplit: true };
+function remember() { try { localStorage.setItem("ins_view", JSON.stringify({ tf: S.tf, range: S.range, tab: S.tab, view: F.view, low: F.low })); } catch (e) {} }
+try { const v = JSON.parse(localStorage.getItem("ins_view") || "{}"); if (["1M", "1W", "1D", "1H", "15m", "5m"].includes(v.tf)) S.tf = v.tf; if (RANGES.some(r => r[1] === v.range)) S.range = v.range; if (TABS.some(t => t[0] === v.tab)) S.tab = v.tab; if (VIEWS.some(x => x[0] === v.view)) F.view = v.view; F.low = !!v.low; } catch (e) {}
+const RUN_CAP = 0.30, EARLY_GAP = 0.05;
+const monYr = s => s ? MONTHS[+String(s).slice(5, 7) - 1] + " " + String(s).slice(0, 4) : "";
+const atName = (a, hi) => a.full ? (hi ? "All-time high" : "All-time low") : (hi ? "High" : "Low") + " since " + monYr(a.since);
+const atHigh = a => `${atName(a, true)} ${fmtPx(a.high)} \u00b7 ${monYr(a.high_date)} \u00b7 ${a.off_high > -0.005 ? "at it now" : "now " + Math.round(-a.off_high * 100) + "% below"}`;
+const atLow = a => `${atName(a, false)} ${fmtPx(a.low)} \u00b7 ${monYr(a.low_date)} \u00b7 ${a.above_low < 0.005 ? "at it now" : "now " + Math.round(a.above_low * 100) + "% above"}`;
+function companyTip(key) {
+  const m = S.top && S.top.company && S.top.company.page, pc = v => v == null ? "?" : Math.round(v * 100) + "%";
+  if (!m || !m.none || !m[key]) return "";
+  return `History, Fresh 20 picks (2016-21 / 2022-25): ended a year 30%+ down ${pc(m[key].down30_prim)} / ${pc(m[key].down30_hold)} of the time against ${pc(m.none.down30_prim)} / ${pc(m.none.down30_hold)} for the whole list; gained 50%+ ${pc(m[key].up50_prim)} / ${pc(m[key].up50_hold)} against ${pc(m.none.up50_prim)} / ${pc(m.none.up50_hold)}. A description, not a tested edge: no company rule passed.`;
+}
+function companyLine(r) {
+  const out = [el("b", { text: r.mcap == null ? "market cap not available" : fmtUsd(r.mcap) + " market cap" })];
+  if (r.dil != null) out.push(" \u00b7 share count " + (Math.abs(r.dil) < 0.005 ? "unchanged" : (r.dil > 0 ? "up " : "down ") + Math.round(Math.abs(r.dil) * 100) + "%") + " in a year ");
+  if (r.dil >= 0.2) out.push(el("span", { class: "tag e-ran", text: "diluting", title: companyTip("N3") }));
+  if (r.profit != null) out.push(" \u00b7 ", r.profit ? el("span", { text: "profit last year", title: companyTip("F1") }) : el("span", { class: "tag e-ran", text: "loss last year", title: companyTip("F3") }));
+  if (r.runway != null && r.runway < 90) out.push(" \u00b7 ", el("span", { class: r.runway < 1 ? "tag e-ran" : "", text: "cash for " + (r.runway < 1 ? Math.max(1, Math.round(r.runway * 12)) + " months" : r.runway.toFixed(1) + " years") + " at last year's burn", title: r.runway < 1 ? companyTip("C2") : "" }));
+  else if (r.runway != null) out.push(" \u00b7 operating cash flow positive");
+  if (r.mcap != null && r.mcap < 3e8) out.push(" ", el("span", { class: "tag e-moved", text: "micro cap", title: companyTip("M1") }));
+  return out;
+}
+const fmtShort = v => v == null ? "" : (v * 100).toFixed(v < 0.1 ? 1 : 0) + "%";
+function shortTip() {
+  const m = S.top && S.top.shorts, pc = v => v == null ? "?" : Math.round(v * 100) + "%";
+  if (!m || !m.fresh || !m.fresh_high) return "short interest as % of shares outstanding, FINRA report twice a month";
+  const a = m.fresh, b = m.fresh_high;
+  return `Short interest as % of shares outstanding (FINRA, twice a month). History test since ${String(m.first_list).slice(0, 4)}, Fresh 20: the whole list made ${fmtPct(a.net_prim)} / ${fmtPct(a.net_hold)} after costs in 3 months, only stocks 10%+ short ${fmtPct(b.net_prim)} / ${fmtPct(b.net_hold)}; gained 50%+ within a year ${pc(a.up50_prim)} / ${pc(a.up50_hold)} against ${pc(b.up50_prim)} / ${pc(b.up50_hold)}, ended 30%+ down ${pc(a.down30_prim)} / ${pc(a.down30_hold)} against ${pc(b.down30_prim)} / ${pc(b.down30_hold)}. ${m.passes} of ${m.trials} short-interest rules passed.`;
+}
+const fmtPct0 = v => v == null ? "" : (v >= 0 ? "+" : "") + Math.round(v * 100) + "%";
+const daysAgo = d => Math.max(0, Math.round((new Date(new Date().toISOString().slice(0, 10)) - new Date(String(d).slice(0, 10))) / 864e5));
+function entryState(r) {
+  const g = r.px_vs_insider, run = r.pre63;
+  if (g == null) return { k: "na", text: "" };
+  if (g > EARLY_GAP) return { k: "moved", text: "moved " + fmtPct0(g), tip: "the last close is already " + fmtPct(g) + " above what the insiders paid" };
+  if (run != null && run >= RUN_CAP) return { k: "ran", text: "ran " + fmtPct0(run), tip: "the stock is up " + fmtPct(run) + " over the last 3 months (63 trading days), although it is still near the insiders' price" };
+  const near = Math.abs(g) < 0.005;
+  return { k: "fresh", text: near ? "at their price" : Math.abs(g * 100).toFixed(1) + "% " + (g < 0 ? "under" : "over"), tip: "not run up: the last close is " + (near ? "at" : fmtPct(g) + " against") + " the price the insiders paid, and the stock is up less than 30% in 3 months" };
+}
+function table(cols, rows, key, onRow) {
+  const s = S.sort[key] || {}; let data = rows.slice();
+  if (s.col != null) { const c = cols[s.col]; data.sort((a, b) => { const x = c.val(a), y = c.val(b); return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * s.dir; }); }
+  const head = el("tr"); cols.forEach((c, i) => head.append(el("th", { class: c.left ? "l" : "", title: c.tip || "", text: c.name + (s.col === i ? (s.dir > 0 ? " ▲" : " ▼") : ""), onclick: () => { S.sort[key] = { col: i, dir: s.col === i ? -s.dir : -1 }; render(); } })));
+  const body = el("tbody");
+  for (const r of data.slice(0, 600)) {
+    const tr = el("tr", { onclick: () => onRow(r) }); if (S.sel && r.ticker === S.sel) tr.className = "sel";
+    for (const c of cols) { const v = c.cell ? c.cell(r) : { text: c.val(r) }; const td = el("td", { class: (c.left ? "l " : "") + (v.cls || "") }); if (v.node) td.append(v.node); else td.textContent = v.text == null ? "" : v.text; tr.append(td); }
+    body.append(tr);
+  }
+  return el("table", null, el("thead", null, head), body);
+}
+const who = r => [r.any_ceo && "CEO", r.any_cfo && "CFO", r.any_director && "Dir", r.any_officer && !r.any_ceo && !r.any_cfo && "Off", r.only_10pct && "10%"].filter(Boolean).join(" ");
+const badges = r => { const s = el("span"); if (r.congress_buys_90) s.append(el("span", { class: "tag t-cong", text: "House " + r.congress_buys_90, title: "House members' purchases disclosed in the last 90 days" })); if (r.activist_90) s.append(el("span", { class: "tag t-act", text: "13D", title: "new 13D stake in the last 90 days" })); return { node: s }; };
+const INS_COLS = [
+  { name: "Filed", val: r => r.filing_date, left: true }, { name: "Ticker", val: r => r.ticker, left: true }, { name: "Company", val: r => (r.issuer_name || "").slice(0, 20), left: true },
+  { name: "Ins", val: r => r.n_insiders, tip: "insiders in this filing day" }, { name: "30d", val: r => r.cluster_30, tip: "distinct insiders buying in the last 30 days" },
+  { name: "$ bought", val: r => r.value_mkt, cell: r => ({ text: fmtUsd(r.value_mkt) }) }, { name: "Paid", val: r => r.vw_price, cell: r => ({ text: fmtPx(r.vw_price) }) },
+  { name: "Last", val: r => r.last_px, cell: r => ({ text: fmtPx(r.last_px) }) }, { name: "Since", val: r => r.px_vs_insider, cell: r => pctCell(r.px_vs_insider), tip: "last close vs the insiders' price" },
+  { name: "Who", val: r => who(r), left: true }, { name: "Also", val: r => r.congress_buys_90 + (r.activist_90 ? 100 : 0), cell: badges, left: true },
+  { name: "63d", val: r => r.pre63, cell: r => pctCell(r.pre63), tip: "return over the 63 days before" }, { name: "$vol 20d", val: r => r.dv20, cell: r => ({ text: fmtUsd(r.dv20) }) }];
+const FLAG_TAGS = [["s_first", "1st buy", "first purchase by this insider in 2 years"], ["s_conv", "+10% stake", "the insider raised the holding by 10% or more"], ["s_role", "CFO/Dir", "CFO or outside director buying"], ["s_cluster", "2+ ins", "two or more insiders buying within 30 days"], ["s_size", "$25k+", "purchase of $25,000 or more"]];
+const flagCell = r => { const s = el("span"); for (const [k, n, tip] of FLAG_TAGS) if (r[k]) s.append(el("span", { class: "tag t-ins", text: n, title: tip })); return { node: s }; };
+const watched = t => !!(S.cfg && S.cfg.watchlist.includes(t));
+function toggleWatch(t) { if (!S.cfg) return; const w = new Set(S.cfg.watchlist); if (w.has(t)) w.delete(t); else w.add(t); S.cfg.watchlist = [...w].sort(); fetch("/api/alerts/config", { method: "POST", body: JSON.stringify(S.cfg) }).then(r => r.json()).then(j => { S.cfg = j; render(); }); render(); }
+const starCell = r => ({ node: el("span", { class: "star" + (watched(r.ticker) ? " on" : ""), text: watched(r.ticker) ? "★" : "☆", title: watched(r.ticker) ? "On your watchlist: every new filing in it alerts. Click to remove." : "Add to your watchlist: every new filing in it will alert.", onclick: e => { e.stopPropagation(); toggleWatch(r.ticker); } }) });
+const rankKey = () => F.view === "x5" ? "x5_rank" : (F.view === "best" ? "calm" : F.view === "early" ? "early" : "fresh") + (F.low ? "_low" : "") + "_rank";
+const checkOf = r => { const c = S.top && S.top.best && S.top.best.checked; return c && (r.best_rank != null || r.early_rank != null || r.best_low_rank != null || r.early_low_rank != null || r.fresh_rank != null || r.fresh_low_rank != null || r.calm_rank != null || r.calm_low_rank != null) ? c.rows.find(x => x.ticker === r.ticker && x.filing_date === String(r.filing_date).slice(0, 10)) || null : null; };
+const CHECK_NAMES = { form4_on_file: "Form 4 purchase on file at the SEC", independent_source: "same filing listed by an independent site (OpenInsider) or re-read from the SEC and matching", price_matches_market: "Form 4 price matches the market price that day", form4_price_is_the_list_price: "price in the list equals the Form 4 price", price_is_fresh: "last price is from the latest trading day", officer_or_director: "an officer or director is among the buyers", enough_history_for_trend: "enough price history for the 200-day average" };
+const entryCell = r => { const e = entryState(r); return e.text ? { node: el("span", { class: "tag e-" + e.k, text: e.text, title: e.tip }) } : { text: "" }; };
+const filedCell = r => { const n = daysAgo(r.filing_date), s = el("span", null, r.filing_date.slice(5)); s.append(el("span", { class: "age", text: n === 0 ? "today" : n + "d" })); return { node: s }; };
+const alsoCell = r => { const s = el("span"); if (r.house_30) s.append(el("span", { class: "tag t-cong", text: "House " + r.house_30, title: "House members' purchases disclosed in the last 30 days" })); if (r.big_30) s.append(el("span", { class: "tag t-info", text: "Big holder", title: "a 10% holder bought $1M or more in the last 30 days" })); if (r.activist_30) s.append(el("span", { class: "tag t-act", text: "13D", title: "new 13D stake in the last 30 days" })); const c = checkOf(r); if (c && c.note) s.append(el("span", { class: "tag t-info", text: "offering?", title: c.note })); if (c && !c.ok) s.append(el("span", { class: "tag", style: "color:#ff7b6b;border-color:#7a2f27", text: "check", title: "a data check failed: " + c.failed.map(k => CHECK_NAMES[k] || k).join("; ") })); return { node: s }; };
+const TOP_COLS = [
+  { name: "#", val: r => r._rank, tip: "position in this list" },
+  { name: "★", val: r => watched(r.ticker) ? 1 : 0, cell: starCell, tip: "your watchlist: every new filing in a watched stock alerts" },
+  { name: "Ticker", val: r => r.ticker, left: true },
+  { name: "Entry", val: r => r.px_vs_insider, cell: entryCell, left: true, tip: "the last close against the price the insiders paid in this filing. Blue = not run up. Grey 'moved' = already more than 5% above their price. Orange 'ran' = up 30% or more in 3 months" },
+  { name: "Filed", val: r => r.filing_date, cell: filedCell, left: true, tip: "the day the purchase became public, and how many days ago" },
+  { name: "Price", val: r => r.last_px, cell: r => ({ text: fmtPx(r.last_px) }), tip: "last close" },
+  { name: "3 mo", val: r => r.pre63, cell: r => ({ text: fmtPct0(r.pre63), cls: r.pre63 == null ? "" : r.pre63 >= 0 ? "pos" : "neg" }), tip: "price change over the last 63 trading days" },
+  { name: "Short", val: r => r.short_pct, cell: r => ({ text: fmtShort(r.short_pct), cls: r.short_pct >= 0.1 ? "hot" : "" }), tip: "short interest as % of shares outstanding (FINRA report, twice a month); orange = 10% or more" },
+  { name: "Bought", val: r => r.value_mkt, cell: r => ({ text: fmtUsd(r.value_mkt) }), tip: "dollars the insiders bought in this filing" },
+  { name: "Who", val: r => who(r), left: true },
+  { name: "Ins", val: r => r.cluster_30, tip: "insiders buying this stock in the last 30 days" },
+  { name: "Score", val: r => r.score, tip: "0-5: first buy in 2 years, holding raised 10%+, CFO or outside director, 2+ insiders in 30 days, $25k or more" },
+  { name: "Trend", val: r => r.trend === "up" ? 1 : r.trend === "down" ? -1 : null, cell: r => r.trend === "up" ? { text: "▲", cls: "pos" } : r.trend === "down" ? { text: "▼", cls: "neg" } : { text: "" }, tip: "last close above or below the stock's 200-day average" },
+  { name: "Also", val: r => (r.groups || 1), cell: alsoCell, left: true, tip: "other buyers in the last 30 days (House members, a 10% holder buying $1M+, a new 13D stake) and data notes" },
+  { name: "Company", val: r => (r.issuer_name || "").slice(0, 22), left: true }];
+const CONG_COLS = [
+  { name: "Disclosed", val: r => r.filing_date, left: true }, { name: "Ticker", val: r => r.ticker, left: true }, { name: "Member", val: r => r.member, left: true },
+  { name: "Dist", val: r => r.district, left: true }, { name: "Owner", val: r => r.owner, left: true }, { name: "Traded", val: r => r.trans_date, left: true },
+  { name: "Lag", val: r => r.lag_days, tip: "days between the trade and its disclosure" }, { name: "Amount", val: r => r.amount_low, cell: r => ({ text: r.amount }) },
+  { name: "Asset", val: r => (r.asset || "").slice(0, 34), left: true }];
+const ACT_COLS = [
+  { name: "Filed", val: r => r.accepted || r.filing_date, cell: r => ({ text: (r.accepted || r.filing_date).replace("T", " ").slice(0, 16) }), left: true }, { name: "Ticker", val: r => r.ticker, left: true },
+  { name: "Company", val: r => (r.subject || "").slice(0, 30), left: true }, { name: "Holder (over 5%)", val: r => (r.filer || "").slice(0, 60), left: true }];
+
+function renderTabs() {
+  const extra = S.more || TABS.findIndex(t => t[0] === S.tab) >= MAIN, shown = extra ? TABS : TABS.slice(0, MAIN);
+  $("tabs").replaceChildren(...shown.map(([k, n]) => el("button", { class: S.tab === k ? "on" : "", text: n + (k === "alerts" && S.unseen ? " (" + S.unseen + ")" : ""), onclick: () => { S.tab = k; if (k === "alerts") S.unseen = 0; remember(); render(); } })),
+    el("button", { class: "more", text: extra ? "Less" : "More", title: "13D stakes and the accuracy report", onclick: () => { S.more = !extra; if (!S.more && TABS.findIndex(t => t[0] === S.tab) >= MAIN) S.tab = "top"; remember(); render(); } }));
+}
+function numInput(label, key, w) { const i = el("input", { type: "number", value: F[key], style: "width:" + (w || 70) + "px" }); i.addEventListener("change", () => { F[key] = i.value; render(); }); return el("label", null, label, i); }
+function check(label, obj, key, cb) { const i = el("input", { type: "checkbox" }); i.checked = !!obj[key]; i.addEventListener("change", () => { obj[key] = i.checked; (cb || render)(); }); return el("label", null, i, label); }
+function chip(label, key, tip) { return el("button", { class: F[key] ? "on" : "", text: label, title: tip, onclick: () => { F[key] = !F[key]; render(); } }); }
+function topNote() {
+  const t = S.top || {}, h63 = (t.history || []).find(r => r.h === 63), h252 = (t.history || []).find(r => r.h === 252), L = t.ledger || {}, P = t.picks || {};
+  if (!h63 || !h252) return "";
+  const won = r => Math.round(r.hit_hold * 100) + "% won";
+  let s = `Ranking by fixed rules, not a validated signal and not advice. Past buys scoring ${t.min_score}+ (2022-26, after costs): 63 days mean ${fmtPct(h63.net_hold)}, typical ${fmtPct(h63.median_hold)}, ${won(h63)}; 1 year mean ${fmtPct(h252.net_hold)}, typical ${fmtPct(h252.median_hold)}, ${won(h252)}.`;
+  const up = (P.rows || []).find(r => r.rule === P.near_miss && r.h === 63);
+  if (P.tested) s += ` Extra filters tested: ${P.passed} of ${P.tested} proven.` + (up ? ` Closest = stock above its 200-day average: 63 days mean ${fmtPct(up.net_hold)}, typical ${fmtPct(up.median_hold)}, ${won(up)}.` : "");
+  const g = (L.shortlist || {}), u = (L.uptrend || {});
+  s += ` Forward paper test since ${t.frozen}: ${L.recorded || 0} picks (${g.recorded || 0} shortlist, ${u.recorded || 0} uptrend), ${L.closed || 0} finished${L.closed ? ", mean " + fmtPct(L.mean_net_vs_iwm) + " vs IWM" : ""}.`;
+  return s;
+}
+function noteBox(n) {
+  const box = el("div", { class: "note" }); if (!n || !n.short) return box;
+  box.append(el("span", { text: n.short + " " }));
+  if (n.long) { box.append(el("a", { href: "#", id: "details", text: S.note ? "Hide details" : "Details", onclick: e => { e.preventDefault(); S.note = !S.note; render(); } })); if (S.note) box.append(el("div", { style: "margin-top:4px", text: n.long })); }
+  return box;
+}
+function lively(r) { const m = (S.top && S.top.movers) || {}; return r.off_high != null && r.vol63 != null && r.off_high <= (m.high_gap == null ? -0.2 : m.high_gap) && r.vol63 >= (m.min_vol == null ? 0.4 : m.min_vol); }
+function dullCount() { return new Set(S.rows.filter(r => r.price_check && r.score != null && r.score >= 4 && !(r.split_n > 0) && !lively(r)).map(r => r.ticker)).size; }
+function moverNote(r, plain) {
+  const pc = v => Math.round(v * 100) + "%";
+  return `Your rules (20%+ below the 52-week high, volatility 40%+) in the same test: the list made ${fmtPct(plain.net_prim)} / ${fmtPct(plain.net_hold)} without them and ${fmtPct(r.net_prim)} / ${fmtPct(r.net_hold)} with them. Picks that gained 50%+ within a year: ${pc(plain.up50_prim)} / ${pc(plain.up50_hold)} without, ${pc(r.up50_prim)} / ${pc(r.up50_hold)} with; doubled: ${pc(plain.x2_prim)} / ${pc(plain.x2_hold)} without, ${pc(r.x2_prim)} / ${pc(r.x2_hold)} with; ended 30%+ down: ${pc(plain.down30_prim)} / ${pc(plain.down30_hold)} without, ${pc(r.down30_prim)} / ${pc(r.down30_hold)} with; typical result after a year: ${fmtPct(plain.end_prim)} / ${fmtPct(plain.end_hold)} without, ${fmtPct(r.end_prim)} / ${fmtPct(r.end_hold)} with. Bigger moves in both directions. `;
+}
+function splitCount() { return new Set(S.rows.filter(r => r.price_check && r.split_n > 0).map(r => r.ticker)).size; }
+function splitNote(name, low) {
+  const m = (S.top && S.top.splits) || {}, tag = name + (low ? ", $0.50-$10" : ""), r = (m.lists || []).find(x => x.list === tag), c = (m.controls || []).find(x => x.list === name);
+  if (!r) return "";
+  return `Your rule, no stock that had a split since 2016, tested the same way: ${fmtPct(r.net_prim)} / ${fmtPct(r.net_hold)}, so it does not change the result.` + (c ? ` The same list built only from split stocks: ${fmtPct(c.net_prim)} / ${fmtPct(c.net_hold)}, typical pick ${fmtPct(c.median_hold)}, worst list ${fmtPct(c.worst_list_hold)}.` : "") + " ";
+}
+function listNote(kind) {
+  const b = (S.top && S.top.best) || {}, low = F.low, fresh = kind !== "best", pc = v => Math.round(v * 100) + "%";
+  const rows = low ? (fresh ? b.low_fresh : b.low_calm) : fresh ? b.fresh : b.calm, mv = (S.top && S.top.movers) || {}, key = (fresh ? "fresh" : "best") + (low ? "_low" : ""), r = mv[key] || (rows || []).find(x => x.h === 63), plain = mv[key + "_plain"], c = b.checked;
+  const L = (low ? (fresh ? b.low_fresh_ledger : b.low_calm_ledger) : fresh ? b.fresh_ledger : b.calm_ledger) || {};
+  const old = ((low ? b.low_best : b.shown) || []).find(x => x.h === 63);
+  if (!r) return { short: "No history test on file for this list: run python -m insider.best" };
+  const ran = (b.pumped || []).find(x => x.h === 63), gone = (b.gone || []).find(x => x.h === 63), above = (b.above || []).find(x => x.h === 63);
+  const res = `${fmtPct(r.net_prim)} / ${fmtPct(r.net_hold)} after costs (2016-21 / 2022-26): not proven`;
+  let short = fresh
+    ? `Newest insider buys that have not run up: an officer or director bought, score 4+, the last close is within 5% of what they paid and the stock is up less than 30% in 3 months${mv[key] ? ", it is 20%+ below its 52-week high and moves a lot (volatility 40%+)" : ""}${low ? ", priced $0.50 to $10" : ""}. Newest filing first. History test: ${res}.`
+    : `The ${b.size} highest-ranked insider buys that have not run up: an officer or director bought, score 4+, the last close is within 5% of what they paid and the stock is up less than 30% in 3 months${mv[key] ? ", it is 20%+ below its 52-week high and moves a lot (volatility 40%+)" : ""}${low ? ", priced $0.50 to $10" : ""}. Best rank first. History test: ${res}.`;
+  if (!fresh && old) short += ` With run-up stocks left in, the same ranking made ${fmtPct(old.net_prim)} / ${fmtPct(old.net_hold)}.`;
+  if (fresh && !low && ran) short += ` Stocks that had already run up did better (${fmtPct(ran.net_prim)} / ${fmtPct(ran.net_hold)}).`;
+  if (r.up50_prim != null) short += ` Within a year ${pc(r.up50_prim)} / ${pc(r.up50_hold)} of such picks gained 50%+ and ${pc(r.down30_prim)} / ${pc(r.down30_hold)} ended 30%+ down.`;
+  short += ` Left out today: ${splitCount()} stocks with a split since 2016${mv[key] ? ", " + dullCount() + " near their high or with low volatility" : ""}. A list by fixed rules, not advice.`;
+  let long = (plain && r.up50_prim != null ? moverNote(r, plain) : splitNote(fresh ? "Fresh 20" : "Best 20, not run up", low)) + "Eligible: insider score 4+ with an officer or director buying, $1M+ traded a day, no funds. " + (fresh ? "Order: newest filing first, then score, insiders in 30 days, dollars." : "Order: stock above its 200-day average, then number of buyer groups (insiders, House, 10% holder $1M+, new 13D), score, shortlist, insiders, dollars.");
+  long += ` Tested on ${r.lists_prim + r.lists_hold} monthly lists 2016-26 (bought at the next open, held 63 days, after costs, against similar stocks): typical pick ${fmtPct(r.median_prim)} / ${fmtPct(r.median_hold)}, ${pc(r.hit_hold)} of picks won, ${pc(r.lists_won_hold)} of lists won, worst list ${fmtPct(r.worst_list_hold)}, against the Russell 2000 in 2022-26 ${fmtPct(r.vs_iwm_hold)}. Needs t 3.0, got ${r.t_prim.toFixed(1)} / ${r.t_hold.toFixed(1)}.`;
+  if (fresh) long += ` Entry: the blue ENTRY arrow on the chart is the first open after the filing, the price every test used; the green band is what the insiders paid.` + (gone ? ` Being close to their price did not help in the past: stocks already 10%+ above it made ${fmtPct(gone.net_prim)} / ${fmtPct(gone.net_hold)}.` : "");
+  if (low && above) long += ` Low-priced stocks behave like lottery tickets: a few big winners carry the average, the typical pick loses more, and a round trip costs about 1% against 0.4% above $10. Same rule above $10: ${fmtPct(above.net_prim)} / ${fmtPct(above.net_hold)}.`;
+  if (c) long += ` Data check ${c.checked}: ${c.all_ok} of ${c.picks} listed stocks pass every check (${c.independent}).`;
+  long += ` Forward paper test: ${L.recorded || 0} picks, ${L.closed || 0} finished${L.closed ? ", mean " + fmtPct(L.mean_net_vs_iwm) + " vs IWM" : ""}.`;
+  return { short, long };
+}
+function x5Note() {
+  const x = (S.top && S.top.x5) || {}, r = x.shown, b = x.base, a = x.above, L = x.ledger || {}, box = el("div", { class: "note" });
+  if (!r || !b) { box.append(el("span", { text: "No 5-10x study yet: run python -m insider.multibagger" })); return box; }
+  const pc = v => v == null ? "" : Math.round(v * 100) + "%", sg = v => v == null ? "" : (v >= 0 ? "+" : "") + Math.round(v * 100) + "%";
+  const yrs = (x.years || []).slice().sort((p, q) => p.x5 - q.x5), lo = yrs[0], hi = yrs[yrs.length - 1];
+  box.append(el("span", { text: "An officer or director bought in the last 30 days, the last close is $0.50 to $5, the stock is already up 30%+ in 3 months and it had no split since 2016. The odds within 2 years (entries of 2016-21 / 2022-24), not advice: " }));
+  box.append(el("a", { href: "#", id: "details", text: S.note ? "Hide details" : "Details", onclick: e => { e.preventDefault(); S.note = !S.note; render(); } }));
+  const t = el("table", { class: "odds" }), cell = (o, k, f) => el("td", {}, el("b", { text: f(o[k + "_prim"]) }), el("span", { class: "dim", text: " / " }), el("b", { text: f(o[k + "_hold"]) }));
+  t.append(el("tr", {}, ...["", "Doubled", "Reached 5x", "Reached 10x", "Lost half or more", "Typical result"].map((h, i) => el("th", { text: h, style: i ? "" : "text-align:left" }))));
+  for (const [name, o] of [["This profile", r], ["Every stock at $0.50-$5", b], ["Every stock above $10", a]]) if (o)
+    t.append(el("tr", {}, el("td", { text: name, style: "text-align:left" }), cell(o, "x2", pc), cell(o, "x5", pc), cell(o, "x10", pc), cell(o, "half", pc), cell(o, "median", sg)));
+  box.append(t);
+  if (S.note) {
+    let s = `Of ${x.profiles} profiles tested, this is the only one that reached 5x at least twice as often as the average cheap stock in both periods. Cases: ${r.n_prim.toLocaleString()} / ${r.n_hold.toLocaleString()}. "Reached 5x" = the price stayed at 5 times the entry for ${x.hold_days} closes in a row. The winners were ${r.won5_prim} of ${r.stocks_prim} stocks, then ${r.won5_hold} of ${r.stocks_hold}.`;
+    if (lo && hi) s += ` It depends heavily on the year: ${pc(hi.x5)} of the ${hi.year} entries reached 5x, ${pc(lo.x5)} of the ${lo.year} entries.`;
+    const ns = ((S.top && S.top.splits && S.top.splits.x5) || []), n0 = ns.find(v => v.label === "5-10x profile, no split since 2016"), rv = ns.find(v => v.label === "every stock at $0.50-$5, reverse split since 2016"), nr = ns.find(v => v.label === "every stock at $0.50-$5, no reverse split since 2016");
+    if (n0) s += ` Without stocks that had a split the profile reached 5x in ${pc(n0.x5_prim)} / ${pc(n0.x5_hold)} of cases (the table above includes them).`;
+    if (rv && nr) s += ` Cheap stocks with a reverse split behind them lost half or more ${pc(rv.half_prim)} / ${pc(rv.half_hold)} of the time, against ${pc(nr.half_prim)} / ${pc(nr.half_hold)} without one.`;
+    s += ` Buying every one and selling at 5x, against the Russell 2000 and after costs: ${sg(r.basket_prim)} then ${sg(r.basket_hold)} per position (t ${r.t_prim.toFixed(1)} / ${r.t_hold.toFixed(1)}, needs 3.0): NOT proven as a way to make money. Newest filing first. Forward paper test: ${L.recorded || 0} recorded, ${L.x5 || 0} reached 5x, ${L.half || 0} down by half so far.`;
+    box.append(el("div", { text: s }));
+  }
+  return box;
+}
+function renderFilters() {
+  const f = $("filters"); f.style.display = S.tab === "accuracy" ? "none" : "flex";
+  if (S.tab === "insider") f.replaceChildren(numInput("Days", "days", 54), numInput("Insiders 30d ≥", "minIns", 50), numInput("$ bought ≥", "minVal", 90), numInput("Price ≤", "maxPx", 64), check("CEO", F, "ceo"), check("CFO", F, "cfo"), check("Hide funds", F, "hideFunds"), check("Hide stocks with a split", F, "noSplit"));
+  else if (S.tab === "top") {
+    const rows = topRows(), copy = el("button", { text: "Copy tickers", title: "copy the tickers shown, in this order" });
+    copy.addEventListener("click", () => { const txt = rows.map(r => r.ticker).join(" "); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { copy.textContent = "Copied " + rows.length; }, () => { copy.textContent = "Copy failed"; }); });
+    const views = VIEWS.map(([k, n, tip]) => el("button", { class: F.view === k ? "on" : "", text: n, title: tip, onclick: () => { F.view = k; remember(); render(); } }));
+    const low = el("button", { class: F.low ? "on" : "", text: "$0.50-$10", title: "only stocks whose last close is between $0.50 and $10; the list is ranked again inside that band", onclick: () => { F.low = !F.low; remember(); render(); } });
+    const any = F.calm || F.up || F.fresh || F.watched;
+    const narrow = F.view !== "all" ? [] : [numInput("Score ≥", "minScore", 40), chip("Not run up", "calm", "last close within 5% of the insiders' price and up less than 30% in 3 months"), chip("Uptrend", "up", "last close above the stock's 200-day average"), chip("Last 7 days", "fresh", "filed in the last 7 days"), chip("Watched ★", "watched", "only stocks on your watchlist"), any ? el("button", { text: "Clear", onclick: () => { F.calm = F.up = F.fresh = F.watched = false; render(); } }) : ""];
+    f.replaceChildren(el("div", { class: "chips" }, ...views, F.view === "x5" ? "" : low, ...narrow, copy, el("span", { class: "dim", text: rows.length + " shown" })),
+      F.view === "x5" ? x5Note() : noteBox(F.view === "all" ? { short: `Every ranked stock of the last 30 days, best score first, without stocks that had a split since 2016 (${splitCount()} left out) or that are near their high or have low volatility (${dullCount()} left out). A ranking by fixed rules, not a validated signal and not advice.`, long: topNote() } : listNote(F.view)));
+  }
+  else if (S.tab === "congress") f.replaceChildren(el("span", { class: "dim", text: `Politicians' stock purchases: ${S.congress.length} by ${new Set(S.congress.map(r => r.member)).size} House members in the last 90 days, newest report first (official House Clerk reports; no Senate data). ${new Set(S.congress.filter(r => S.rows.some(x => x.ticker === r.ticker && x.price_check)).map(r => r.ticker)).size} of these stocks also have an insider buy in the last 30 days (tag "House" in the Also column of the lists). Tested: no edge, the reports come out weeks after the trade.` }));
+  else if (S.tab === "activist") f.replaceChildren(el("span", { class: "dim", text: "New Schedule 13D filings (a holder crossing 5%), last 90 days. Tested on 10 years: buying after the filing lost 0.8% / 2.7% over 63 days. Information, not a signal." }));
+  else if (S.tab === "alerts") {
+    const st = S.alertStatus || {}, n = S.alerts.filter(a => a.match !== false).length;
+    f.replaceChildren(el("button", { class: S.sound ? "on" : "", text: S.sound ? "Sound on" : "Sound off", onclick: () => { S.sound = !S.sound; if (S.sound) beep(); render(); } }),
+      window.Notification && Notification.permission === "default" ? el("button", { text: "Desktop notifications", onclick: () => { Notification.requestPermission().then(render); } }) : "",
+      el("button", { class: $("rules").style.display === "block" ? "on" : "", text: "Alert rules", onclick: () => { $("rules").style.display = $("rules").style.display === "block" ? "none" : "block"; render(); } }),
+      el("button", { class: S.allAlerts ? "on" : "", id: "allalerts", text: S.allAlerts ? "All logged (" + S.alerts.length + ")" : "Matching your rules (" + n + ")", title: "switch between the filings that match the alert rules as they are now and everything logged before", onclick: () => { S.allAlerts = !S.allAlerts; render(); } }),
+      el("span", { class: "dim", text: st.last_poll ? "SEC checked " + st.last_poll.slice(11, 16) + " · phone push " + st.push : "watcher starting" }),
+      st.error ? el("span", { class: "neg", text: st.error }) : "");
+  }
+}
+function renderRules() {
+  const box = $("rules"); if (S.tab !== "alerts") { box.style.display = "none"; return; } if (!S.cfg || box.style.display !== "block" || box.contains(document.activeElement)) return;
+  const c = S.cfg, save = () => fetch("/api/alerts/config", { method: "POST", body: JSON.stringify(c) }).then(r => r.json()).then(j => { S.cfg = j; });
+  const num = (label, obj, key, w) => { const i = el("input", { type: "number", value: obj[key] == null ? "" : obj[key], style: "width:" + (w || 90) + "px" }); i.addEventListener("change", () => { obj[key] = i.value === "" ? null : +i.value; save(); }); return el("label", null, label, i); };
+  const wl = el("input", { type: "text", value: c.watchlist.join(" "), style: "width:260px" }); wl.addEventListener("change", () => { c.watchlist = wl.value.toUpperCase().split(/[\s,]+/).filter(Boolean); save(); });
+  const roleBox = name => { const i = el("input", { type: "checkbox" }); i.checked = c.insider.roles.includes(name); i.addEventListener("change", () => { c.insider.roles = c.insider.roles.filter(x => x !== name); if (i.checked) c.insider.roles.push(name); save(); }); return el("label", null, i, name.toUpperCase()); };
+  box.replaceChildren(
+    el("div", { class: "row" }, el("label", null, "Watchlist (always alerts)", wl)),
+    el("div", { class: "row" }, check("Insider buys", c.insider, "on", save), num("$ ≥", c.insider, "min_value"), num("insiders in 30 d ≥", c.insider, "min_insiders_30d", 50), num("score ≥", c.insider, "min_score", 44), num("price ≤", c.insider, "max_price", 70), el("span", { class: "dim", text: "only:" }), roleBox("ceo"), roleBox("cfo"), roleBox("director"), roleBox("officer"), check("no stock split since 2016", c.insider, "no_splits", save)),
+    el("div", { class: "row" }, check("House purchases", c.congress, "on", save), num("amount ≥ $", c.congress, "min_amount"), check("New 13D stakes", c.activist, "on", save), el("span", { class: "dim", text: "(off = only watchlist stocks alert)" })),
+    el("div", { class: "row dim", text: "Set from the tests: score 4+ filings by an officer or director were the only group above zero after costs; 13D and House buys lost. Phone push: put your ntfy topic in alerts.json (\"ntfy_topic\")." }));
+}
+function insiderRows() { return S.rows.filter(r => r.price_check && (!F.hideFunds || !r.fund_like) && (!F.noSplit || !(r.split_n > 0)) && r.cluster_30 >= (+F.minIns || 1) && (r.value_mkt || 0) >= (+F.minVal || 0) && (F.maxPx === "" || r.vw_price <= +F.maxPx) && (!F.ceo || r.any_ceo) && (!F.cfo || r.any_cfo) && r.filing_date >= S.cut); }
+function topRows() {
+  if (F.view !== "all") { const k = rankKey(), out = S.rows.filter(r => r[k] != null).sort((a, b) => a[k] - b[k]); for (const r of out) { r._rank = r[k]; r._n = 1; } return out; }
+  const week = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const rows = S.rows.filter(r => r.price_check && r.score != null && !(r.split_n > 0) && lively(r) && r.score >= (+F.minScore || 0) && (!F.hideFunds || !r.fund_like) && (r.dv20 || 0) >= (+F.minVol || 0) && (F.maxGap === "" || (r.px_vs_insider != null && r.px_vs_insider * 100 <= +F.maxGap)) && (F.maxCost === "" || (r.est_cost != null && r.est_cost * 100 <= +F.maxCost)) && r.filing_date >= S.cut
+    && (!F.low || (r.last_px >= 0.5 && r.last_px <= 10)) && (!F.short || r.shortlist) && (!F.calm || entryState(r).k === "fresh") && (!F.up || r.trend === "up") && (!F.cheap || (r.est_cost != null && r.est_cost <= 0.005)) && (!F.fresh || r.filing_date >= week) && (!F.watched || watched(r.ticker)))
+    .sort((a, b) => b.score - a.score || (b.shortlist ? 1 : 0) - (a.shortlist ? 1 : 0) || (b.cluster_30 - a.cluster_30) || (b.value_mkt - a.value_mkt) || (a.ticker < b.ticker ? -1 : 1));
+  const n = {}; for (const r of rows) n[r.ticker] = (n[r.ticker] || 0) + 1;
+  const seen = new Set(), out = [];
+  for (const r of rows) { if (F.onePer) { if (seen.has(r.ticker)) continue; seen.add(r.ticker); r._n = n[r.ticker]; } else r._n = 1; r._rank = out.length + 1; out.push(r); }
+  return out;
+}
+function entryBox(d) {
+  const z = d.zone, r = S.rows.filter(x => x.ticker === d.ticker && x.price_check && x.score != null).sort((a, b) => (a.filing_date < b.filing_date ? 1 : -1))[0];
+  if (!z && !r) return [];
+  const box = el("div", { class: "entry", id: "entrybox" }), line = (k, ...v) => box.append(el("span", { class: "k", text: k }), el("span", null, ...v));
+  if (z) {
+    line("Insiders paid", el("b", { text: fmtPx(z.lo) + (z.hi > z.lo ? " to " + fmtPx(z.hi) : "") }), ` (average ${fmtPx(z.avg)}) · ${z.insiders} insider${z.insiders > 1 ? "s" : ""} in 30 days · last trade ${String(z.newest).slice(0, 10)}`);
+    const st = r ? entryState(r) : null;
+    line("Last close", el("b", { text: fmtPx(z.last) }), " · " + (Math.abs(z.gap) < 0.005 ? "at their average price" : Math.abs(z.gap * 100).toFixed(1) + "% " + (z.gap < 0 ? "under" : "over") + " their average price") + (z.state === "under" ? ", below every price they paid " : z.state === "over" ? ", above every price they paid " : ", inside the band they paid "), st && st.text ? el("span", { class: "tag e-" + st.k, text: st.k === "fresh" ? "not run up" : st.text, title: st.tip }) : "");
+  }
+  if (r) {
+    const n = daysAgo(r.filing_date), fl = flagCell(r).node;
+    line("Filed", `${r.filing_date} (${n === 0 ? "today" : n + (n === 1 ? " day ago" : " days ago")}) · ${who(r) || "insider"} bought ${fmtUsd(r.value_mkt)} at ${fmtPx(r.vw_price)}`);
+    line("Last 3 months", el("span", { class: r.pre63 == null ? "" : r.pre63 >= 0 ? "pos" : "neg", text: fmtPct(r.pre63) || "too new" }), r.trend ? " · " + (r.trend === "up" ? "above" : "below") + " its 200-day average" : "");
+    if (r.off_high != null && r.vol63 != null) line("Range", `${Math.round(Math.abs(r.off_high) * 100)}% below its 52-week high · volatility ${Math.round(r.vol63 * 100)}% a year (about ${(r.vol63 / Math.sqrt(252) * 100).toFixed(1)}% a day)`, lively(r) ? "" : el("span", { class: "neg", text: " · left out of the lists: " + (r.vol63 < 0.4 ? "low volatility" : "near its high") }));
+    if (d.alltime) line(d.alltime.full ? "All-time" : "Since " + monYr(d.alltime.since), el("span", { class: "tag at-hi", text: atHigh(d.alltime) }), el("span", { class: "tag at-lo", text: atLow(d.alltime) }),
+      d.alltime.near ? el("span", { class: "tag e-ran", text: "near its " + (d.alltime.full ? "all-time " : "") + d.alltime.near }) : "", d.alltime.full ? ` \u00b7 prices from ${monYr(d.alltime.since)}` : " \u00b7 older prices not available");
+    if (r.mcap != null || r.profit != null || r.dil != null) line("Company", ...companyLine(r));
+    if (r.short_date) line("Short interest", el("b", { class: r.short_pct >= 0.1 ? "hot" : "", title: shortTip(), text: r.short_pct == null ? "share count not available" : fmtShort(r.short_pct) + " of shares" }),
+      ` \u00b7 ${r.short_days == null ? "" : r.short_days.toFixed(1) + " days to cover \u00b7 "}${r.short_chg == null ? "" : (Math.abs(r.short_chg) < 0.005 ? "unchanged" : (r.short_chg > 0 ? "up " : "down ") + Math.round(Math.abs(r.short_chg) * 100) + "%") + " in a month \u00b7 "}FINRA report of ${r.short_date} `,
+      r.short_pct >= 0.2 ? el("span", { class: "tag e-ran", text: "heavily shorted" }) : "");
+    else line("Short interest", "no FINRA report for this stock");
+    line("Score", el("b", { text: r.score + " of 5 " }), fl);
+    const lists = [["fresh_rank", "Fresh"], ["calm_rank", "Best"], ["fresh_low_rank", "$0.50-$10 Fresh"], ["calm_low_rank", "$0.50-$10 Best"], ["x5_rank", "5-10x"]].filter(([k]) => r[k] != null).map(([k, name]) => name + " #" + r[k]);
+    if (lists.length) line("On the lists", lists.join(" · "));
+    line("Trading", (r.est_cost == null ? "" : "about " + (r.est_cost * 100).toFixed(1) + "% to buy and sell · ") + fmtUsd(r.dv20) + " traded a day");
+    const also = alsoCell(r).node; if (also.childNodes.length) line("Also", also);
+  }
+  if (d.congress) {
+    const buys = d.congress.filter(x => x.code === "P"), sold = d.congress.length - buys.length, tail = sold ? ` · ${sold} sale${sold > 1 ? "s" : ""}` : "";
+    if (buys.length) line("Politicians", el("b", { text: buys.length + " House purchase" + (buys.length > 1 ? "s" : "") }), ` since 2023 · last reported ${String(buys[0].filing_date).slice(0, 10)}: ${buys[0].member}, ${buys[0].amount}, traded ${String(buys[0].trans_date).slice(0, 10)}` + tail);
+    else line("Politicians", "no House member has reported buying it since 2023" + tail + " · no Senate data");
+  }
+  if (d.splits) {
+    if (d.splits.length) line("Splits", el("span", { class: "neg", text: d.splits.map(x => x.text + " " + x.date).join(" · ") }), " · left out of the lists");
+    else line("Splits", "none since 2016");
+  }
+  if (r) {
+    const c = checkOf(r);
+    if (c && c.note) line("Note", c.note);
+  }
+  const t = d.ticker, star = el("button", { class: watched(t) ? "on" : "", style: "margin:0 8px 6px", text: watched(t) ? "★ Watching " + t : "☆ Watch " + t, title: "every new filing in a watched stock alerts", onclick: () => { toggleWatch(t); if (S.detail) renderDetail(S.detail); } });
+  return [el("h3", { text: "Entry: " + t }), box, star, el("p", { text: "Green band on the chart = the prices the insiders paid. Blue ENTRY arrow = the first open after the filing, the price every test used. These are facts about the filing, not a forecast: no entry rule was proven after costs." })];
+}
+function render() {
+  S.cut = new Date(Date.now() - (+F.days || 30) * 864e5).toISOString().slice(0, 10);
+  renderTabs(); renderFilters(); renderRules();
+  const list = $("list"), acc = $("acc"); acc.style.display = S.tab === "accuracy" ? "block" : "none"; list.style.display = S.tab === "accuracy" ? "none" : "block";
+  if (S.tab === "top") { const rows = topRows(); list.replaceChildren(rows.length || !S.rows.length ? table(TOP_COLS, rows, "top", r => openTicker(r.ticker, r.filing_date)) : el("p", { class: "dim", style: "padding:10px", text: "No stock matches this list today." })); }
+  else if (S.tab === "insider") { list.replaceChildren(table(INS_COLS, insiderRows(), "insider", r => openTicker(r.ticker, r.filing_date))); }
+  else if (S.tab === "congress") list.replaceChildren(S.congress.length ? table(CONG_COLS, S.congress, "congress", r => openTicker(r.ticker, r.trans_date)) : el("p", { class: "dim", style: "padding:10px", text: "No House purchases loaded yet. Press Refresh now." }));
+  else if (S.tab === "activist") list.replaceChildren(S.activist.length ? table(ACT_COLS, S.activist, "activist", r => openTicker(r.ticker, r.filing_date)) : el("p", { class: "dim", style: "padding:10px", text: "No 13D filings loaded yet." }));
+  else if (S.tab === "alerts") {
+    const rows = S.allAlerts ? S.alerts : S.alerts.filter(a => a.match !== false);
+    if (!rows.length) { list.replaceChildren(el("p", { class: "dim", style: "padding:10px", text: S.alerts.length ? "No filing of the last 30 days matches your alert rules." : "No alerts yet. The watcher checks the SEC's live filing feed and lists matches here." })); return; }
+    list.replaceChildren(...rows.map(a => el("div", { class: "alert" + (S.fresh && S.fresh.has(a.id) ? " new" : ""), onclick: () => openTicker(a.ticker, a.when.slice(0, 10)) },
+      el("span", { class: "w", text: a.when.slice(5, 16) + (a.precise === "True" ? " ET" : "") }), el("span", { class: "tag " + (a.source === "insider" ? "t-ins" : a.source === "congress" ? "t-cong" : "t-act"), text: a.source === "insider" ? "INSIDER" : a.source === "congress" ? "HOUSE" : "13D" }),
+      el("span", { class: "h", text: a.headline }), el("div", { class: "d", text: a.detail + (a.reason === "watchlist" ? "  ·  on your watchlist" : "") }))));
+  }
+}
+function beep() { try { const a = S.audio || (S.audio = new AudioContext()); [880, 1175].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(0.18, a.currentTime + i * 0.18); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + i * 0.18 + 0.16); o.start(a.currentTime + i * 0.18); o.stop(a.currentTime + i * 0.18 + 0.17); }); } catch (e) {} }
+
+function small(cols, rows) { const t = el("table"), h = el("tr"); cols.forEach(c => h.append(el("th", { class: c.left ? "l" : "", text: c.name }))); t.append(el("thead", null, h)); const b = el("tbody"); for (const r of rows) { const tr = el("tr", r._click ? { onclick: r._click } : null); for (const c of cols) { const v = c.cell(r); const td = el("td", { class: (c.left ? "l " : "") + (v.cls || "") }); if (v.node) td.append(v.node); else td.textContent = v.text == null ? "" : v.text; tr.append(td); } b.append(tr); } t.append(b); return t; }
+function renderDetail(d) {
+  const box = $("detail"); box.replaceChildren(); const s = d.summary;
+  box.append(...entryBox(d));
+  if (d.events.length) {
+    box.append(el("h3", { text: "Each insider filing: what a buyer at the first open after it got (vs IWM)" }));
+    const line = [5, 21, 63, 252].map(h => s["n_" + h] ? `${h}d: beat IWM ${Math.round(s["beat_iwm_" + h] * 100)}% of ${s["n_" + h]}` : null).filter(Boolean).join("   ·   ");
+    box.append(el("p", { text: line || "No finished holding periods yet." }));
+    box.append(small([
+      { name: "Published (ET)", left: true, cell: r => ({ text: (r.accepted || r.filing_date).replace("T", " ").slice(0, 16) }) }, { name: "Traded", left: true, cell: r => ({ text: r.trans_last }) },
+      { name: "Who", left: true, cell: r => ({ text: r.names.slice(0, 40) }) }, { name: "$", cell: r => ({ text: fmtUsd(r.value) }) }, { name: "Paid", cell: r => ({ text: fmtPx(r.vw_price) }) },
+      { name: "Entry", cell: r => ({ text: fmtPx(r.entry_open) }) }, { name: "Gap", cell: r => pctCell(r.entry_open && r.price_check && r.paid_adj ? r.entry_open / r.paid_adj - 1 : null) },
+      { name: "5d", cell: r => pctCell(r.x5) }, { name: "21d", cell: r => pctCell(r.x21) }, { name: "63d", cell: r => pctCell(r.x63) }, { name: "252d", cell: r => pctCell(r.x252) }],
+      d.events.map(r => Object.assign({ _click: () => chart.goto(r.trans_last) }, r))));
+  }
+  if (d.transactions.length) {
+    box.append(el("h3", { text: "Insider purchases (Form 4, code P)" }));
+    box.append(small([
+      { name: "Traded", left: true, cell: r => ({ text: r.trans_date }) }, { name: "Published (ET)", left: true, cell: r => ({ text: (r.accepted || r.filing_date).replace("T", " ").slice(0, 16) }) },
+      { name: "Insider", left: true, cell: r => ({ text: r.owner_name }) }, { name: "Role", left: true, cell: r => ({ text: r.role }) },
+      { name: "Shares", cell: r => ({ text: fmtNum(r.shares) }) }, { name: "Price", cell: r => ({ text: fmtPx(r.price) }) }, { name: "Value", cell: r => ({ text: fmtUsd(r.value) }) },
+      { name: "Owns after", cell: r => ({ text: fmtNum(r.owned_after) }) },
+      { name: "SEC", left: true, cell: r => ({ node: el("a", { href: `https://www.sec.gov/Archives/edgar/data/${r.issuer_cik}/${r.accession.replace(/-/g, "")}/${r.accession}-index.htm`, target: "_blank", rel: "noopener", text: "filing", onclick: e => e.stopPropagation() }) }) }],
+      d.transactions.map(r => Object.assign({ _click: () => chart.goto(r.trans_date, r.accession) }, r))));
+  }
+  if (d.congress.length) {
+    box.append(el("h3", { text: "House members' trades in this stock" }));
+    box.append(small([{ name: "Disclosed", left: true, cell: r => ({ text: r.filing_date }) }, { name: "Traded", left: true, cell: r => ({ text: r.trans_date }) }, { name: "Member", left: true, cell: r => ({ text: r.member + " (" + r.district + ")" }) },
+      { name: "Owner", left: true, cell: r => ({ text: r.owner }) }, { name: "Type", left: true, cell: r => ({ text: r.code === "P" ? "Buy" : r.code === "S" ? "Sell" : "Exchange", cls: r.code === "P" ? "pos" : "neg" }) }, { name: "Amount", cell: r => ({ text: r.amount }) }],
+      d.congress.map(r => Object.assign({ _click: () => chart.goto(r.trans_date, r.doc_id) }, r))));
+  }
+  if (d.activist.length) {
+    box.append(el("h3", { text: "13D stakes" }));
+    box.append(small([{ name: "Published (ET)", left: true, cell: r => ({ text: (r.accepted || r.filing_date).replace("T", " ").slice(0, 16) }) }, { name: "Holder", left: true, cell: r => ({ text: r.filer }) }], d.activist.map(r => Object.assign({ _click: () => chart.goto(r.filing_date, r.accession) }, r))));
+  }
+  if (!d.events.length && !d.congress.length && !d.activist.length) box.append(el("p", { text: "No insider purchases, House trades or 13D stakes on file for this ticker." }));
+}
+function renderChartBar() {
+  const daily = ["1D", "1W", "1M"].includes(S.tf);
+  $("tfs").replaceChildren(...["1M", "1W", "1D", "1H", "15m", "5m"].map(tf => el("button", { class: S.tf === tf ? "on" : "", text: tf, title: { "1M": "monthly bars", "1W": "weekly bars", "1D": "daily bars" }[tf] || "", onclick: () => { S.tf = tf; remember(); if (S.sel) openTicker(S.sel, S.at); else renderChartBar(); } })),
+    el("span", { class: "dim", style: "margin-left:8px", text: "Back:" }), ...RANGES.map(([n, days]) => el("button", { class: daily && S.range === days ? "on" : "", text: n, title: "show the last " + n + " (price history starts in 2016)", onclick: () => { const same = S.range === days && daily; S.range = same ? 0 : days; remember(); if (!daily) { S.tf = "1D"; if (S.sel) openTicker(S.sel, S.at); else renderChartBar(); return; } chart.range(S.range); renderChartBar(); } })));
+  const d = S.detail && S.detail.ticker === S.sel ? S.detail : null, low = $("lowtxt");
+  const at = d && d.alltime, marks = ((d && d.lows) || []).filter(l => !(at && l.label.startsWith("low since")));
+  low.replaceChildren(...(at ? [el("span", { class: "tag at-hi", id: "athigh", text: atHigh(at) }), el("span", { class: "tag at-lo", id: "atlow", text: atLow(at) })] : []),
+    marks.length ? "Above the " + marks.map(l => l.label + " " + fmtPct0(l.gap)).join(" · ") : "");
+  const has = src => !!(d && d.markers.some(m => m.source === src));
+  const names = [["insider", "Insiders", "t-ins"], ["entry", "Entries", "t-entry"], ["levels", "Insider price", ""], ["lows", "High / Low", ""], ["ema", "EMA 50/200", ""]];
+  if (has("congress")) names.push(["congress", "Politicians", "t-cong"]); if (has("activist")) names.push(["activist", "13D", "t-act"]);
+  $("toggles").replaceChildren(...names.map(([k, n, cls]) => el("button", { class: (chart.show[k] ? "on " : "") + cls, text: n, onclick: () => { chart.show[k] = !chart.show[k]; renderChartBar(); chart.draw(); } })));
+}
+async function openTicker(t, at) {
+  t = (t || "").toUpperCase().trim(); if (!t) return; S.sel = t; S.at = at; $("sym").textContent = t; $("symname").textContent = "loading"; renderChartBar(); render();
+  try {
+    const r = await fetch(`/api/ticker?t=${encodeURIComponent(t)}&tf=${S.tf}`), d = await r.json();
+    if (!r.ok) { $("symname").textContent = d.error || "error"; return; }
+    S.detail = d; $("symname").textContent = d.name || ""; $("empty").style.display = d.bars.length ? "none" : "flex"; if (!d.bars.length) $("empty").textContent = "No price bars for " + t + " on this timeframe.";
+    chart.keep = S.range || 0; chart.setData(d); if (at) chart.goto(at); renderDetail(d); renderChartBar();
+  } catch (e) { $("symname").textContent = "failed: " + e.message; }
+}
+async function loadScreen() { const j = await (await fetch("/api/screen")).json(); S.rows = j.rows; S.top = j.top; S.congress = j.congress; S.activist = j.activist; S.updated = j.updated; if (S.detail && S.detail.ticker === S.sel) renderDetail(S.detail); $("verdict").textContent = "Information tool: no rule made money after trading costs in the tests."; render(); if (!S.sel && S.tab === "top") { const r = topRows()[0]; if (r) openTicker(r.ticker, r.filing_date); } }
+async function loadAlerts() {
+  try {
+    const j = await (await fetch("/api/alerts")).json(); const ids = new Set(j.alerts.map(a => a.id));
+    if (S.known) { const fresh = j.alerts.filter(a => !S.known.has(a.id) && a.match !== false); if (fresh.length) { S.fresh = new Set([...(S.fresh || []), ...fresh.map(a => a.id)]); S.unseen = (S.unseen || 0) + fresh.length; if (S.sound) beep(); document.title = "(" + S.unseen + ") Insider Screener"; if (window.Notification && Notification.permission === "granted") for (const a of fresh.slice(0, 3)) new Notification(a.headline, { body: a.detail }); } }
+    S.known = ids; S.alerts = j.alerts; S.alertStatus = j.status; if (!S.cfg) S.cfg = j.config;
+    if (S.tab === "alerts") { S.unseen = 0; document.title = "Insider Screener"; render(); } else renderTabs();
+  } catch (e) {}
+}
+async function loadStatus() { try { const j = await (await fetch("/api/status")).json(), r = j.refresh; $("status").textContent = r.running ? r.message + " (started " + r.started + ")" : r.error ? "Refresh failed: " + r.error : j.list && j.list.built ? "List built " + j.list.built.slice(5) + " ET" + (j.list.next ? " · next refresh " + j.list.next.slice(5) + " ET" : "") : ""; $("refresh").disabled = r.running; if (S.wasRunning && !r.running) loadScreen(); S.wasRunning = r.running; } catch (e) {} }
+function pctTxt(v) { return v == null ? "" : (v * 100).toFixed(1) + "%"; }
+async function loadAccuracy() {
+  const a = await (await fetch("/api/accuracy")).json(), box = $("acc"); box.replaceChildren();
+  const tbl = (head, rows) => { const t = el("table"), h = el("tr"); head.forEach(x => h.append(el("th", { text: x }))); t.append(el("thead", null, h)); const b = el("tbody"); rows.forEach(r => { const tr = el("tr"); r.forEach(x => tr.append(el("td", { text: x }))); b.append(tr); }); t.append(b); return t; };
+  box.append(el("h3", { text: "1. Does it catch the filings? (detection)" }));
+  if (a.parity_total) { const p = a.parity_total.P, s = a.parity_total.S; box.append(el("p", { text: `Against the SEC's own quarterly data file, on ${new Set(a.parity_rows.map(r => r.day)).size} sampled days: purchases ${p.matched} of ${p.bulk} rows identical (${p.missed} missed, ${p.extra} extra); sales ${s.matched} of ${s.bulk} (${s.missed} missed, ${s.extra} extra).` })); }
+  if (a.vs_openinsider) { const o = a.vs_openinsider; box.append(el("p", { text: `Against OpenInsider (independent site), ${o.window}: it lists ${o.openinsider_filings} purchase filings; the screener has ${o.both} of them (${pctTxt(o.recall_vs_openinsider)}). ${o.only_ours} more are only in the screener (mostly closed-end funds, which OpenInsider leaves out).` })); if (a.openinsider_note) box.append(el("p", { text: a.openinsider_note })); }
+  if (a.congress) box.append(el("p", { text: a.congress.note }));
+  box.append(el("h3", { text: "2. Do the picks win? (prediction)" }));
+  if (a.hit_rates) { const rows = []; for (const w in a.hit_rates) for (const h in a.hit_rates[w]) { const x = a.hit_rates[w][h]; rows.push([w, h + " days", x.n.toLocaleString("en-US"), pctTxt(x.up_raw), pctTxt(x.beat_matched_gross), pctTxt(x.beat_matched_net), fmtPct(x.median_gross), fmtPct(x.mean_gross)]); }
+    box.append(tbl(["Years", "Hold", "Buys", "Went up", "Beat similar stocks", "Beat them after costs", "Median vs similar", "Mean vs similar"], rows));
+    box.append(el("p", { text: "About half of insider buys beat similar stocks, and fewer than half after the real cost of trading. The average is positive only because a few big winners outweigh many small losers." })); }
+  if (a.congress && a.congress.study) { box.append(el("h3", { text: "3. House members' purchases (2023-2026)" })); box.append(tbl(["Hold", "Buys", "Mean vs SPY", "t", "Beat SPY"], a.congress.study.map(r => [r.h + " days", r.n.toLocaleString("en-US"), fmtPct(r.mean), r.t.toFixed(2), pctTxt(r.hit)]))); box.append(el("p", { text: a.congress.study_note })); }
+  box.append(el("p", null, "Full research: results/RESULTS.md"));
+}
+$("search").addEventListener("keydown", e => { if (e.key === "Enter") openTicker($("search").value); });
+$("refresh").addEventListener("click", async () => { await fetch("/api/refresh?days=" + (+F.days || 30), { method: "POST" }); loadStatus(); });
+renderChartBar(); render(); loadScreen(); loadAlerts(); loadStatus(); loadAccuracy();
+setInterval(loadAlerts, 20000); setInterval(loadStatus, 5000);
+const q = new URLSearchParams(location.search); for (const k of (q.get("narrow") || "").split(",")) if (["short", "up", "cheap", "fresh", "watched", "calm"].includes(k)) { F[k] = true; F.view = "all"; } if (q.get("narrow") === "all") F.view = "all"; if (["fresh", "early", "best", "x5", "all"].includes(q.get("view"))) F.view = q.get("view"); if (q.get("price") === "low") F.low = true; if (TABS.some(t => t[0] === q.get("tab"))) S.tab = q.get("tab"); if (q.get("alerts") === "all") S.allAlerts = true; if (q.get("details")) S.note = true; render(); if (q.get("tf")) S.tf = q.get("tf"); if (q.get("range")) S.range = (RANGES.find(r => r[0] === q.get("range")) || [0, 0])[1]; if (q.get("t")) openTicker(q.get("t"), q.get("at"));
+</script>
+</body>
+</html>
